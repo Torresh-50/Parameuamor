@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Nossa história</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>💞</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;1,9..144,400&family=DM+Sans:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --vinho:#2b1030; --ameixa:#4a1d4f; --rosa:#f08a9b; --blush:#fff1ee; --ouro:#f4c978;
+  --serif:"Fraunces",Georgia,serif; --sans:"DM Sans",system-ui,sans-serif;
+}
+*{box-sizing:border-box;margin:0}
+html{scroll-behavior:smooth}
+body{background:var(--vinho);color:var(--blush);font-family:var(--sans);line-height:1.55;
+  padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+.wrap{max-width:960px;margin:0 auto;padding:0 20px}
+
+/* Contador */
+.hero{text-align:center;padding:64px 0 48px;
+  background:radial-gradient(ellipse at 50% 0%,var(--ameixa),transparent 70%)}
+.hero p.nomes{font-family:var(--serif);font-style:italic;font-size:1.25rem;color:var(--rosa)}
+.hero h1{font-family:var(--serif);font-weight:500;font-size:clamp(1.8rem,6vw,2.8rem);margin:8px 0 32px}
+.tempo{display:flex;flex-wrap:wrap;justify-content:center;gap:8px 28px}
+.tempo div{min-width:72px}
+.tempo b{display:block;font-family:var(--serif);font-weight:500;font-size:clamp(2.6rem,11vw,5rem);
+  line-height:1;color:var(--ouro);font-variant-numeric:tabular-nums}
+.tempo span{font-size:.9rem;color:#e9c9cf}
+.desde{margin-top:24px;color:#d9b6c0;font-size:.95rem}
+
+h2{font-family:var(--serif);font-weight:500;font-size:1.7rem;margin:48px 0 20px}
+
+/* Datas */
+.datas{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:14px;list-style:none;padding:0}
+.datas li{display:flex;gap:14px;align-items:center;padding:14px 16px;border-radius:18px;background:var(--ameixa)}
+.datas .ic{flex:none;width:52px;height:52px;border-radius:50%;background:var(--vinho);
+  display:grid;place-items:center;font-size:1.6rem;box-shadow:inset 0 0 0 2px var(--rosa)}
+.datas strong{display:block;font-weight:500}
+.datas small{color:#e0bcc6;display:block}
+.datas em{font-style:normal;color:var(--ouro);font-size:.85rem}
+
+/* Galeria */
+.galeria{columns:2 150px;column-gap:10px}
+@media(min-width:700px){.galeria{columns:3}}
+.galeria button{display:block;width:100%;margin:0 0 10px;padding:0;border:0;border-radius:14px;
+  overflow:hidden;background:var(--ameixa);cursor:zoom-in;break-inside:avoid}
+.galeria img{display:block;width:100%;height:auto;min-height:90px;transition:transform .3s}
+.galeria button:hover img{transform:scale(1.03)}
+button:focus-visible{outline:3px solid var(--ouro);outline-offset:2px}
+
+/* Visualizador */
+#lb{position:fixed;inset:0;background:rgba(20,6,24,.96);display:none;align-items:center;justify-content:center;z-index:10;
+  padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+#lb.on{display:flex}
+#lb img{max-width:100%;max-height:86vh;border-radius:8px}
+#lb .nav{position:absolute;top:50%;transform:translateY(-50%);background:rgba(255,241,238,.15);color:var(--blush);
+  border:0;width:46px;height:46px;border-radius:50%;font-size:1.4rem;cursor:pointer}
+#lb .prev{left:10px}#lb .next{right:10px}
+#lb .x{position:absolute;top:calc(12px + env(safe-area-inset-top));right:12px;top:12px}
+#lb .cnt{position:absolute;bottom:calc(14px + env(safe-area-inset-bottom));color:#e0bcc6;font-size:.9rem}
+
+/* Fundo de fotos flutuando */
+#fundo{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:0;opacity:.3;transition:opacity 1.5s}
+body.intro #fundo{opacity:.55}
+#fundo figure{position:absolute;top:100%;padding:5px 5px 16px;background:var(--blush);border-radius:4px;
+  filter:blur(1px);transform:rotate(var(--r));animation:subir linear infinite}
+#fundo img{display:block;width:100%;height:auto}
+@keyframes subir{
+  from{transform:translate(0,0) rotate(var(--r))}
+  to{transform:translate(var(--dx),calc(-100vh - 130%)) rotate(var(--r2))}
+}
+#conteudo{position:relative;z-index:1;opacity:0;transition:opacity 1.4s}
+body.aberto #conteudo{opacity:1}
+body.intro{overflow:hidden}
+
+/* Presente */
+#presente{position:fixed;inset:0;z-index:20;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;
+  background:radial-gradient(circle at 50% 45%,rgba(74,29,79,.5),rgba(43,16,48,.88));transition:opacity .9s .9s}
+#presente.aberto{opacity:0;pointer-events:none}
+#presente button{position:relative;background:none;border:0;padding:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
+#presente svg{width:min(66vw,280px);height:auto;display:block;overflow:visible}
+#presente svg g{transform-box:fill-box;transform-origin:center}
+#corpo{transition:transform .8s .15s,opacity .7s .3s}
+#tampa{transition:transform .9s cubic-bezier(.3,1.4,.5,1),opacity .6s .3s}
+.aberto #corpo{transform:translateY(24px) scale(.96);opacity:0}
+.aberto #tampa{transform:translateY(-150px) rotate(-16deg);opacity:0}
+.laco{animation:pulsa 1.8s ease-in-out infinite}
+@keyframes pulsa{50%{transform:scale(1.09)}}
+.aberto .laco{animation:none}
+#presente svg g.etq{transform-origin:50% 0;animation:balanca 3.2s ease-in-out infinite}
+@keyframes balanca{0%,100%{transform:rotate(-4deg)}50%{transform:rotate(4deg)}}
+#presente p{font-family:var(--serif);font-style:italic;font-size:1.15rem;color:var(--rosa);transition:opacity .3s}
+#presente.aberto p{opacity:0}
+.luz{position:absolute;left:50%;top:46%;width:200px;height:200px;border-radius:50%;opacity:0;
+  background:radial-gradient(circle,var(--ouro),transparent 65%);transform:translate(-50%,-50%) scale(.5);
+  transition:opacity .8s,transform 1.2s}
+.aberto .luz{opacity:.9;transform:translate(-50%,-50%) scale(3)}
+.cor{position:absolute;left:50%;top:46%;font-size:1.4rem;pointer-events:none}
+
+footer{text-align:center;padding:56px 0 40px;color:#c9a0ae;font-family:var(--serif);font-style:italic}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}html{scroll-behavior:auto}.laco,#presente svg g.etq{animation:none}#fundo figure{animation:none;top:calc(var(--y)*1%);transform:rotate(var(--r))}}
+</style>
+</head>
+<body class="intro">
+
+<div id="fundo" aria-hidden="true"></div>
+
+<div id="presente">
+  <div class="luz"></div>
+  <button type="button" aria-label="Abrir o presente">
+    <svg viewBox="0 0 240 270" aria-hidden="true">
+      <g id="corpo">
+        <rect x="30" y="118" width="180" height="140" rx="8" fill="#d94f6e"/>
+        <rect x="30" y="118" width="180" height="14" fill="#000" opacity=".14"/>
+        <rect x="108" y="118" width="24" height="140" fill="#f4c978"/>
+      </g>
+      <g id="tampa">
+        <rect x="18" y="86" width="204" height="40" rx="8" fill="#f08a9b"/>
+        <rect x="108" y="86" width="24" height="40" fill="#f4c978"/>
+        <g class="laco">
+          <path d="M116 82 L92 118 L105 121 L123 90Z" fill="#e6b25a"/>
+          <path d="M124 82 L148 118 L135 121 L117 90Z" fill="#e6b25a"/>
+          <ellipse cx="90" cy="64" rx="32" ry="20" transform="rotate(22 90 64)" fill="#f4c978" stroke="#d9a24a" stroke-width="3"/>
+          <ellipse cx="90" cy="64" rx="15" ry="8" transform="rotate(22 90 64)" fill="#e6b25a"/>
+          <ellipse cx="150" cy="64" rx="32" ry="20" transform="rotate(-22 150 64)" fill="#f4c978" stroke="#d9a24a" stroke-width="3"/>
+          <ellipse cx="150" cy="64" rx="15" ry="8" transform="rotate(-22 150 64)" fill="#e6b25a"/>
+          <circle cx="120" cy="80" r="13" fill="#f4c978" stroke="#d9a24a" stroke-width="3"/>
+        </g>
+        <path d="M121 90 Q 158 98 168.5 146" fill="none" stroke="#e6b25a" stroke-width="1.6" stroke-linecap="round"/>
+        <g transform="translate(126.5 142) rotate(7)">
+          <g class="etq">
+            <polygon points="0,9 9,0 75,0 84,9 84,54 0,54" fill="#fff1ee" stroke="#e6b25a" stroke-width="1.5" stroke-linejoin="round"/>
+            <circle cx="42" cy="8" r="2.6" fill="#d94f6e"/>
+            <text x="42" y="28" text-anchor="middle" font-family="Fraunces,Georgia,serif" font-style="italic" font-size="10" fill="#4a1d4f">Para meu amor,</text>
+            <text x="42" y="46" text-anchor="middle" font-family="Fraunces,Georgia,serif" font-weight="500" font-size="16" fill="#d94f6e">Heloa</text>
+          </g>
+        </g>
+      </g>
+    </svg>
+  </button>
+  <p>Toque no laço para abrir</p>
+</div>
+
+<div id="conteudo">
+<header class="hero">
+  <div class="wrap">
+    <p class="nomes" id="nomes"></p>
+    <h1>Juntos há</h1>
+    <div class="tempo" id="tempo" aria-live="off"></div>
+    <p class="desde" id="desde"></p>
+  </div>
+</header>
+
+<main class="wrap">
+  <h2>Datas que são nossas</h2>
+  <ul class="datas" id="datas"></ul>
+
+  <h2>Nossas fotos</h2>
+  <div class="galeria" id="galeria"></div>
+</main>
+
+<footer>Feito com amor 💞</footer>
+</div>
+
+<div id="lb" role="dialog" aria-modal="true" aria-label="Foto ampliada">
+  <button class="nav prev" aria-label="Foto anterior">‹</button>
+  <img alt="">
+  <button class="nav next" aria-label="Próxima foto">›</button>
+  <button class="nav x" aria-label="Fechar">✕</button>
+  <span class="cnt"></span>
+</div>
+
+<script>
+/* ============ EDITE AQUI ============ */
+const CONFIG = {
+  nomes: "Heloa & Gabriel",
+  inicio: "2025-04-21T00:00:00",           // início do namoro (AAAA-MM-DDTHH:MM:SS)
+};
+
+// icone: qualquer emoji · data: AAAA-MM-DD · repete: true = comemora todo ano · semAno: true = não mostra o ano
+const DATAS = [
+  { icone: "👋", titulo: "Dia que nos conhecemos",   data: "2025-01-18", repete: true },
+  { icone: "😏", titulo: "4 de fevereiro… hehe",     data: "2025-02-04", repete: true },
+  { icone: "🎂", titulo: "Aniversário da Heloa",     data: "2000-04-04", repete: true, semAno: true },
+  { icone: "💍", titulo: "Começamos a namorar",      data: "2025-04-21", repete: true },
+  { icone: "👨‍👩‍👧", titulo: "Conheci seus pais",     data: "2025-04-21", repete: true },
+  { icone: "💘", titulo: "Dia dos Namorados",        data: "2025-06-12", repete: true },
+  { icone: "🎉", titulo: "Aniversário do Gabriel",          data: "2000-06-29", repete: true, semAno: true },
+];
+
+// Coloque as fotos na pasta "fotos" e liste os nomes aqui
+const FOTOS = [
+  "fotos/foto01.jpg", "fotos/foto02.jpg", "fotos/foto03.jpg",
+  "fotos/foto04.jpg", "fotos/foto05.jpg", "fotos/foto06.jpg",
+  "fotos/foto07.jpg", "fotos/foto08.jpg", "fotos/foto09.jpg",
+  "fotos/foto10.jpg", "fotos/foto11.jpg", "fotos/foto12.jpg",
+  "fotos/foto13.jpg", "fotos/foto14.jpg", "fotos/foto15.jpg",
+  "fotos/foto16.jpg", "fotos/foto17.jpg", "fotos/foto18.jpg",
+  "fotos/foto19.jpg", "fotos/foto20.jpg", "fotos/foto21.jpg",
+  "fotos/foto22.jpg", "fotos/foto23.jpg",
+];
+/* ================================== */
+
+const $ = s => document.querySelector(s);
+$("#nomes").textContent = CONFIG.nomes;
+const inicio = new Date(CONFIG.inicio);
+$("#desde").textContent = "Desde " + inicio.toLocaleDateString("pt-BR",{day:"numeric",month:"long",year:"numeric"});
+
+/* Contador */
+function diff(a,b){
+  let y=b.getFullYear()-a.getFullYear(), m=b.getMonth()-a.getMonth(), d=b.getDate()-a.getDate(),
+      h=b.getHours()-a.getHours(), mi=b.getMinutes()-a.getMinutes(), s=b.getSeconds()-a.getSeconds();
+  if(s<0){s+=60;mi--} if(mi<0){mi+=60;h--} if(h<0){h+=24;d--}
+  if(d<0){d+=new Date(b.getFullYear(),b.getMonth(),0).getDate();m--}
+  if(m<0){m+=12;y--}
+  return {y,m,d,h,mi,s};
+}
+const un = (n,s,p)=> n===1?s:p;
+function tick(){
+  const t = diff(inicio,new Date());
+  const itens = [[t.y,un(t.y,"ano","anos")],[t.m,un(t.m,"mês","meses")],[t.d,un(t.d,"dia","dias")],
+                 [t.h,un(t.h,"hora","horas")],[t.mi,"min"],[t.s,"seg"]];
+  $("#tempo").innerHTML = itens.map(([n,l])=>`<div><b>${n}</b><span>${l}</span></div>`).join("");
+}
+tick(); setInterval(tick,1000);
+
+/* Datas importantes */
+const hoje = new Date(); hoje.setHours(0,0,0,0);
+const DIA = 86400000;
+$("#datas").innerHTML = DATAS.map(x=>{
+  const o = new Date(x.data+"T00:00:00");
+  let alvo = o, nota = "";
+  if(x.repete){
+    alvo = new Date(hoje.getFullYear(),o.getMonth(),o.getDate());
+    if(alvo<hoje) alvo = new Date(hoje.getFullYear()+1,o.getMonth(),o.getDate());
+    const n = Math.round((alvo-hoje)/DIA);
+    nota = n===0 ? "É hoje! 🎈" : `Faltam ${n} ${un(n,"dia","dias")}`;
+  } else {
+    const n = Math.round((o-hoje)/DIA);
+    nota = n>0 ? `Faltam ${n} ${un(n,"dia","dias")}` : n===0 ? "É hoje! 🎈" : `Há ${-n} ${un(-n,"dia","dias")}`;
+  }
+  const fmt = o.toLocaleDateString("pt-BR",x.semAno?{day:"numeric",month:"long"}:{day:"numeric",month:"long",year:"numeric"});
+  return `<li><span class="ic" aria-hidden="true">${x.icone}</span>
+    <div><strong>${x.titulo}</strong><small>${fmt}</small><em>${nota}</em></div></li>`;
+}).join("");
+
+/* Galeria */
+$("#galeria").innerHTML = FOTOS.map((src,i)=>
+  `<button data-i="${i}" aria-label="Abrir foto ${i+1}"><img src="${src}" loading="lazy" alt="Foto ${i+1}" onerror="this.closest('button').hidden=true"></button>`
+).join("");
+
+const lb = $("#lb"), lbImg = lb.querySelector("img"), cnt = lb.querySelector(".cnt");
+let atual = 0;
+function abrir(i){
+  atual = (i+FOTOS.length)%FOTOS.length;
+  lbImg.src = FOTOS[atual]; cnt.textContent = `${atual+1} / ${FOTOS.length}`;
+  lb.classList.add("on");
+}
+const fechar = ()=> lb.classList.remove("on");
+$("#galeria").addEventListener("click",e=>{const b=e.target.closest("button"); if(b) abrir(+b.dataset.i)});
+lb.querySelector(".prev").onclick = ()=>abrir(atual-1);
+lb.querySelector(".next").onclick = ()=>abrir(atual+1);
+lb.querySelector(".x").onclick = fechar;
+lb.addEventListener("click",e=>{if(e.target===lb) fechar()});
+document.addEventListener("keydown",e=>{
+  if(!lb.classList.contains("on")) return;
+  if(e.key==="Escape") fechar();
+  if(e.key==="ArrowLeft") abrir(atual-1);
+  if(e.key==="ArrowRight") abrir(atual+1);
+});
+let x0=null;
+lb.addEventListener("touchstart",e=>x0=e.touches[0].clientX,{passive:true});
+lb.addEventListener("touchend",e=>{
+  if(x0===null) return;
+  const dx = e.changedTouches[0].clientX-x0;
+  if(Math.abs(dx)>50) abrir(atual+(dx<0?1:-1));
+  x0=null;
+});
+
+/* Fotos passando pelo fundo */
+const rnd = (a,b)=> a+Math.random()*(b-a);
+const mix = [...FOTOS].sort(()=>Math.random()-.5);
+for(let i=0;i<14 && mix.length;i++){
+  const f = document.createElement("figure");
+  const dur = rnd(30,55);
+  f.style.cssText = `left:${rnd(-2,90)}%;width:${rnd(80,150)}px;--y:${rnd(5,80)};--dx:${rnd(-80,80)}px;`+
+    `--r:${rnd(-14,14)}deg;--r2:${rnd(-14,14)}deg;animation-duration:${dur}s;animation-delay:-${rnd(0,dur)}s`;
+  const im = new Image(); im.src = mix[i%mix.length]; im.alt = "";
+  im.onerror = ()=>f.remove();
+  f.appendChild(im); $("#fundo").appendChild(f);
+}
+
+/* Presente */
+const pres = $("#presente");
+function chuva(){
+  for(let i=0;i<16;i++){
+    const s = document.createElement("span");
+    s.className = "cor"; s.textContent = ["💖","💞","✨","💗"][i%4];
+    pres.appendChild(s);
+    s.animate([
+      {transform:"translate(-50%,-50%) scale(.4)",opacity:1},
+      {transform:`translate(calc(-50% + ${rnd(-170,170)}px),calc(-50% + ${rnd(-280,-60)}px)) scale(${rnd(.8,1.6)})`,opacity:0}
+    ],{duration:rnd(1100,1900),easing:"ease-out",fill:"forwards"});
+  }
+}
+pres.querySelector("button").addEventListener("click",()=>{
+  if(pres.classList.contains("aberto")) return;
+  pres.classList.add("aberto");
+  chuva();
+  setTimeout(()=>{document.body.classList.remove("intro");document.body.classList.add("aberto")},900);
+  setTimeout(()=>pres.remove(),2300);
+});
+</script>
+</body>
+</html>
