@@ -87,6 +87,24 @@ body.intro #fundo{opacity:.55}
 body.aberto #conteudo{opacity:1}
 body.intro{overflow:hidden}
 
+/* Senha */
+#senha{position:fixed;inset:0;z-index:30;display:flex;align-items:center;justify-content:center;background:var(--vinho);
+  padding:env(safe-area-inset-top) 20px env(safe-area-inset-bottom);transition:opacity .5s}
+#senha.ok{opacity:0;pointer-events:none}
+#senha .cx{text-align:center;width:min(100%,300px)}
+#senha .tit{font-family:var(--serif);font-size:1.55rem;margin:6px 0 4px}
+#senha .sub{color:#e0bcc6;font-size:.95rem}
+.pts{display:flex;justify-content:center;gap:12px;margin:22px 0 8px}
+.pts i{width:14px;height:14px;border-radius:50%;box-shadow:inset 0 0 0 2px var(--rosa);transition:background .15s}
+.pts i.on{background:var(--rosa)}
+#senha .msg{min-height:1.4em;color:var(--ouro);font-size:.9rem}
+.teclado{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:10px}
+.teclado button{height:58px;border:0;border-radius:16px;background:var(--ameixa);color:var(--blush);
+  font-family:var(--serif);font-size:1.5rem;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.teclado button:active{background:var(--rosa);color:var(--vinho)}
+#senha.erro .pts{animation:tremer .4s}
+@keyframes tremer{20%,60%{transform:translateX(-8px)}40%,80%{transform:translateX(8px)}}
+
 /* Presente */
 #presente{position:fixed;inset:0;z-index:20;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;
   background:radial-gradient(circle at 50% 45%,rgba(74,29,79,.5),rgba(43,16,48,.88));transition:opacity .9s .9s}
@@ -116,6 +134,22 @@ footer{text-align:center;padding:56px 0 40px;color:#c9a0ae;font-family:var(--ser
 </style>
 </head>
 <body class="intro">
+
+<div id="senha" role="dialog" aria-label="Digite a senha">
+  <div class="cx">
+    <div style="font-size:2.2rem" aria-hidden="true">🔒</div>
+    <p class="tit">Uma surpresa para você</p>
+    <p class="sub">Digite a senha para entrar</p>
+    <div class="pts" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+    <p class="msg" aria-live="polite"></p>
+    <div class="teclado">
+      <button data-t="1">1</button><button data-t="2">2</button><button data-t="3">3</button>
+      <button data-t="4">4</button><button data-t="5">5</button><button data-t="6">6</button>
+      <button data-t="7">7</button><button data-t="8">8</button><button data-t="9">9</button>
+      <span></span><button data-t="0">0</button><button data-t="x" aria-label="Apagar">⌫</button>
+    </div>
+  </div>
+</div>
 
 <div id="fundo" aria-hidden="true"></div>
 
@@ -557,6 +591,36 @@ pres.querySelector("button").addEventListener("click",()=>{
   chuva();
   setTimeout(()=>{document.body.classList.remove("intro");document.body.classList.add("aberto")},900);
   setTimeout(()=>pres.remove(),2300);
+});
+
+/* Senha */
+const cyrb53 = (str,seed=0)=>{let h1=0xdeadbeef^seed,h2=0x41c6ce57^seed;
+  for(let i=0,ch;i<str.length;i++){ch=str.charCodeAt(i);h1=Math.imul(h1^ch,2654435761);h2=Math.imul(h2^ch,1597334677)}
+  h1=Math.imul(h1^(h1>>>16),2246822507)^Math.imul(h2^(h2>>>13),3266489909);
+  h2=Math.imul(h2^(h2>>>16),2246822507)^Math.imul(h1^(h1>>>13),3266489909);
+  return 4294967296*(2097151&h2)+(h1>>>0)};
+const HASH = "3619255514128958";
+const tela = $("#senha"); let dig = "";
+try{ if(localStorage.getItem("acesso")===HASH) tela.remove() }catch(e){}
+const marcar = ()=> tela.querySelectorAll(".pts i").forEach((p,k)=>p.classList.toggle("on",k<dig.length));
+function tecla(t){
+  if(tela.classList.contains("erro")||tela.classList.contains("ok")) return;
+  if(t==="x") dig = dig.slice(0,-1); else if(dig.length<6) dig += t;
+  marcar(); tela.querySelector(".msg").textContent = "";
+  if(dig.length<6) return;
+  if(String(cyrb53(dig))===HASH){
+    try{localStorage.setItem("acesso",HASH)}catch(e){}
+    tela.classList.add("ok"); setTimeout(()=>tela.remove(),500);
+  } else {
+    tela.classList.add("erro"); tela.querySelector(".msg").textContent = "Senha incorreta";
+    setTimeout(()=>{tela.classList.remove("erro");dig="";marcar()},500);
+  }
+}
+tela.addEventListener("click",e=>{const b=e.target.closest("[data-t]"); if(b) tecla(b.dataset.t)});
+document.addEventListener("keydown",e=>{
+  if(!document.getElementById("senha")) return;
+  if(/^\d$/.test(e.key)) tecla(e.key);
+  if(e.key==="Backspace") tecla("x");
 });
 </script>
 </body>
